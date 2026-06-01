@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iyad Dawoud — Backend Engineer · Cloud Infrastructure · Automation Systems</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Iyad Dawoud — Backend Engineer specializing in Cloud Infrastructure, ASP.NET Core, Python, Azure, OCI, and Intelligent Automation Systems. Building resilient, scalable backend architectures." />
+  <meta name="keywords" content="Backend Engineer, Cloud Infrastructure, ASP.NET Developer, Python Backend Developer, Automation Systems Engineer, Cloud Developer, Azure, OCI, n8n" />
+  <meta name="author" content="Iyad Dawoud" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Iyad Dawoud — Backend Engineer · Cloud Infrastructure" />
+  <meta property="og:description" content="Building resilient systems, intelligent workflows, and scalable backend architectures." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://iyadawoud.dev" />
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Iyad Dawoud — Backend Engineer" />
+  <meta name="twitter:description" content="Building resilient systems, intelligent workflows, and scalable backend architectures." />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Iyad Dawoud",
+    "jobTitle": "Backend Engineer",
+    "description": "Backend Engineer specializing in Cloud Infrastructure and Automation Systems",
+    "address": { "@type": "PostalAddress", "addressCountry": "JO" },
+    "knowsAbout": ["Backend Engineering", "Cloud Infrastructure", "ASP.NET Core", "Python", "Azure", "OCI", "Automation"]
+  }
+  </script>
+
+  <!-- Google Fonts: Syne (headings) + DM Mono (terminal) + Figtree (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════
+       ROOT VARIABLES — Color system & spacing
+    ═══════════════════════════════════════════════ */
+    :root {
+      --bg:        #07090D;
+      --bg2:       #0D1117;
+      --panel:     #111827;
+      --panel2:    #161f2e;
+      --border:    rgba(56, 139, 253, 0.15);
+      --border2:   rgba(56, 139, 253, 0.08);
+      --azure:     #388bfd;
+      --cyan:      #39d5f0;
+      --white:     #e6edf3;
+      --muted:     #7d8590;
+      --glow-az:   rgba(56, 139, 253, 0.35);
+      --glow-cy:   rgba(57, 213, 240, 0.25);
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'Figtree', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: crosshair; /* custom cursor feel */
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--azure); border-radius: 2px; }
+
+    /* ═══════════════════════════════════════════════
+       BOOT / LOADING SCREEN
+    ═══════════════════════════════════════════════ */
+    #boot {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      gap: 0;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #boot.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* Scan-line overlay on boot screen */
+    #boot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(56,139,253,0.015) 2px,
+        rgba(56,139,253,0.015) 4px
+      );
+      pointer-events: none;
+    }
+
+    .boot-logo {
+      font-family: var(--font-head);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      color: var(--azure);
+      letter-spacing: 0.1em;
+      margin-bottom: 3rem;
+      text-shadow: 0 0 40px var(--glow-az);
+      opacity: 0;
+      animation: bootLogoIn 0.6s ease 0.3s forwards;
+    }
+
+    @keyframes bootLogoIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .boot-lines { display: flex; flex-direction: column; gap: 0.55rem; width: min(420px, 90vw); }
+
+    .boot-line {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: opacity 0.4s, transform 0.4s, color 0.3s;
+    }
+    .boot-line.visible { opacity: 1; transform: translateX(0); }
+    .boot-line.done    { color: var(--cyan); }
+
+    .boot-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .boot-line.done .boot-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .boot-progress {
+      width: min(420px, 90vw);
+      height: 2px;
+      background: var(--panel);
+      margin-top: 2.5rem;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .boot-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--azure), var(--cyan));
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 10px var(--glow-cy);
+    }
+
+    .boot-granted {
+      margin-top: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--cyan);
+      letter-spacing: 0.25em;
+      opacity: 0;
+      text-shadow: 0 0 20px var(--cyan);
+    }
+    .boot-granted.visible { animation: pulse 0.6s ease forwards; }
+    @keyframes pulse {
+      0%   { opacity: 0; transform: scale(0.9); }
+      60%  { opacity: 1; transform: scale(1.05); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       TOP NAV
+    ═══════════════════════════════════════════════ */
+    #nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 3rem;
+      background: rgba(7, 9, 13, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border2);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    #nav.visible { opacity: 1; }
+
+    .nav-brand {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: var(--white);
+    }
+    .nav-brand span { color: var(--azure); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #3fb950;
+      letter-spacing: 0.08em;
+    }
+    .nav-status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #3fb950;
+      box-shadow: 0 0 6px #3fb950;
+      animation: blink 2s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* Mobile hamburger */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      width: 22px; height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+
+    @media (max-width: 768px) {
+      #nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+    }
+
+    /* ═══════════════════════════════════════════════
+       HERO SECTION
+    ═══════════════════════════════════════════════ */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Canvas for Three.js / particle network */
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: none; /* let clicks pass through to canvas except for buttons */
+    }
+    .hero-content.visible { opacity: 1; transform: translateY(0); }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      width: 40px; height: 1px;
+      background: var(--cyan);
+      opacity: 0.5;
+    }
+
+    .hero-name {
+      font-family: var(--font-head);
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #e6edf3 0%, #388bfd 50%, #39d5f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+
+    .hero-titles {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hero-title-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      border-radius: 2px;
+    }
+
+    .hero-tagline {
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+
+    /* CTA button */
+    .hero-cta {
+      pointer-events: all;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.8rem 2rem;
+      background: transparent;
+      border: 1px solid var(--azure);
+      color: var(--azure);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      margin-top: 0.5rem;
+    }
+    .hero-cta:hover {
+      background: var(--azure);
+      color: var(--bg);
+      box-shadow: 0 0 30px var(--glow-az);
+    }
+
+    /* ── INFRASTRUCTURE CORE (clickable reactor) ── */
+    #core-wrapper {
+      position: absolute;
+      bottom: 8%;
+      right: 6%;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+    }
+    #core-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    #core-state-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      min-height: 1em;
+      transition: color 0.3s;
+    }
+    #coreCanvas {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+    }
+
+    /* Load test button */
+    #load-test-btn {
+      position: absolute;
+      bottom: 8%;
+      left: 6%;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.4rem;
+      cursor: pointer;
+      pointer-events: all;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .lt-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .lt-btn-inner {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border: 1px solid rgba(57, 213, 240, 0.4);
+      border-radius: 2px;
+      background: rgba(57, 213, 240, 0.05);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .lt-btn-inner:hover {
+      background: rgba(57, 213, 240, 0.12);
+      border-color: var(--cyan);
+    }
+    .lt-btn-inner span {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+    .lt-icon { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+
+    #lt-counter {
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: var(--white);
+      letter-spacing: 0.05em;
+      min-height: 1.7rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    #lt-counter.active { opacity: 1; }
+    #lt-status {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      color: #3fb950;
+      min-height: 1em;
+    }
+
+    /* Easter egg achievement toast */
+    #achievement {
+      position: fixed;
+      bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 9000;
+      background: var(--panel2);
+      border: 1px solid var(--azure);
+      padding: 1rem 1.8rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--azure);
+      letter-spacing: 0.08em;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 0 30px var(--glow-az);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    #achievement.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    #achievement strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 0.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* ═══════════════════════════════════════════════
+       LIVE DATA STREAM TICKER
+    ═══════════════════════════════════════════════ */
+    #ticker-bar {
+      width: 100%;
+      background: var(--bg2);
+      border-top: 1px solid var(--border2);
+      border-bottom: 1px solid var(--border2);
+      overflow: hidden;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    #ticker-bar::before,
+    #ticker-bar::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 60px;
+      z-index: 2;
+    }
+    #ticker-bar::before { left: 0; background: linear-gradient(90deg, var(--bg2), transparent); }
+    #ticker-bar::after  { right: 0; background: linear-gradient(-90deg, var(--bg2), transparent); }
+
+    .ticker-track {
+      display: flex;
+      gap: 0;
+      white-space: nowrap;
+      animation: ticker 40s linear infinite;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .ticker-item .t-tag {
+      color: var(--cyan);
+      font-weight: 500;
+    }
+    .ticker-sep {
+      width: 1px; height: 14px;
+      background: var(--border);
+      margin: 0 1rem;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SECTION UTILITY
+    ═══════════════════════════════════════════════ */
+    section {
+      padding: 6rem 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--azure);
+    }
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .section-title span { color: var(--azure); }
+
+    /* Reveal animation on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* ═══════════════════════════════════════════════
+       SYSTEM ARCHITECTURE SECTION
+    ═══════════════════════════════════════════════ */
+    #architecture {
+      background: var(--bg2);
+      max-width: 100%;
+      padding: 6rem 3rem;
+    }
+    #architecture-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .arch-blueprint {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2px;
+      margin-top: 3rem;
+    }
+
+    .arch-layer {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      border: 1px solid var(--border2);
+      background: var(--panel);
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+    .arch-layer:hover { border-color: var(--border); }
+
+    /* Animated data flow line through layers */
+    .arch-layer::after {
+      content: '';
+      position: absolute;
+      left: 120px; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, var(--azure), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .arch-layer:hover::after { opacity: 0.6; }
+
+    .arch-layer-name {
+      width: 120px;
+      flex-shrink: 0;
+      padding: 1.2rem 1rem;
+      background: var(--bg2);
+      border-right: 1px solid var(--border2);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+    .arch-layer-name .layer-arrow {
+      color: var(--azure);
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .arch-tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 1.5rem;
+      flex: 1;
+    }
+
+    .arch-tech {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      padding: 0.3rem 0.7rem;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      cursor: default;
+    }
+    /* Color-code by layer */
+    .arch-layer[data-layer="0"] .arch-tech { color: #79c0ff; border-color: rgba(121,192,255,0.2); background: rgba(121,192,255,0.05); }
+    .arch-layer[data-layer="1"] .arch-tech { color: #d2a8ff; border-color: rgba(210,168,255,0.2); background: rgba(210,168,255,0.05); }
+    .arch-layer[data-layer="2"] .arch-tech { color: #ffa657; border-color: rgba(255,166,87,0.2);  background: rgba(255,166,87,0.05); }
+    .arch-layer[data-layer="3"] .arch-tech { color: #7ee787; border-color: rgba(126,231,135,0.2); background: rgba(126,231,135,0.05); }
+    .arch-layer[data-layer="4"] .arch-tech { color: var(--cyan); border-color: var(--border); background: rgba(57,213,240,0.05); }
+
+    .arch-tech:hover { transform: scale(1.05); }
+
+    /* Data flow animation between layers */
+    .arch-flow-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0;
+      color: var(--azure);
+      font-size: 0.8rem;
+      opacity: 0.5;
+      font-family: var(--font-mono);
+      background: var(--bg2);
+      width: 120px;
+      position: relative;
+    }
+    .arch-flow-dot {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: var(--azure);
+      border-radius: 50%;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: flowDown 2s linear infinite;
+      box-shadow: 0 0 6px var(--azure);
+    }
+    @keyframes flowDown {
+      0%   { top: 0; opacity: 0; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    /* ═══════════════════════════════════════════════
+       DEPLOYED SYSTEMS (PROJECTS)
+    ═══════════════════════════════════════════════ */
+    #systems {
+      padding: 6rem 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .systems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .sys-card {
+      background: var(--panel);
+      border: 1px solid var(--border2);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .sys-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--azure), var(--cyan));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .sys-card:hover { border-color: var(--border); transform: translateY(-4px); }
+    .sys-card:hover::before { transform: scaleX(1); }
+
+    .sys-card-header {
+      padding: 1.2rem 1.5rem 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border2);
+    }
+    .sys-id {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--azure);
+      text-transform: uppercase;
+    }
+    .sys-status {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: #3fb950;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .sys-status::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #3fb950;
+      animation: blink 2s infinite;
+    }
+
+    .sys-card-body { padding: 1.2rem 1.5rem; }
+    .sys-name {
+      font-family: var(--font-head);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.4rem;
+    }
+    .sys-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .sys-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .sys-tag {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.5rem;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      border-radius: 2px;
+    }
+
+    .sys-metrics {
+      display: flex;
+      gap: 1rem;
+      border-top: 1px solid var(--border2);
+      padding-top: 1rem;
+    }
+    .sys-metric {
+      flex: 1;
+      text-align: center;
+    }
+    .sys-metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--cyan);
+    }
+    .sys-metric-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    /* ═══════════════════════════════════════════════
+       MISSION TIMELINE
+    ═══════════════════════════════════════════════ */
+    #timeline {
+      background: var(--bg2);
+      max-width: 100%;
+      padding: 6rem 3rem;
+    }
+    #timeline-inner { max-width: 1400px; margin: 0 auto; }
+
+    .timeline-track {
+      position: relative;
+      margin-top: 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      left: 140px; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, var(--azure), var(--cyan), transparent);
+      opacity: 0.4;
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 3rem;
+      align-items: flex-start;
+      padding: 2rem 0;
+      position: relative;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .tl-item.in { opacity: 1; transform: translateX(0); }
+    .tl-item:nth-child(2) { transition-delay: 0.1s; }
+    .tl-item:nth-child(3) { transition-delay: 0.2s; }
+    .tl-item:nth-child(4) { transition-delay: 0.3s; }
+    .tl-item:nth-child(5) { transition-delay: 0.4s; }
+
+    .tl-date {
+      width: 140px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding-top: 0.25rem;
+      text-align: right;
+    }
+
+    /* The dot on the timeline spine */
+    .tl-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--azure);
+      border: 2px solid var(--bg2);
+      flex-shrink: 0;
+      margin-top: 0.3rem;
+      box-shadow: 0 0 12px var(--glow-az);
+      position: relative;
+      z-index: 1;
+    }
+
+    .tl-content { flex: 1; }
+    .tl-title {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .tl-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 560px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       COMMAND TERMINAL
+    ═══════════════════════════════════════════════ */
+    #terminal-section {
+      padding: 6rem 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .terminal-window {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      max-width: 760px;
+      margin: 3rem auto 0;
+      box-shadow: 0 0 60px rgba(56, 139, 253, 0.08);
+    }
+    .terminal-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1rem;
+      background: var(--panel2);
+      border-bottom: 1px solid var(--border2);
+    }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .t-dot.red    { background: #ff5f57; }
+    .t-dot.yellow { background: #ffbd2e; }
+    .t-dot.green  { background: #28c840; }
+    .t-title {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .terminal-body {
+      padding: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      min-height: 280px;
+      max-height: 480px;
+      overflow-y: auto;
+      line-height: 1.7;
+    }
+    .t-line { margin-bottom: 0.2rem; }
+    .t-prompt { color: var(--cyan); }
+    .t-cmd    { color: var(--white); }
+    .t-output { color: var(--muted); }
+    .t-output.highlight { color: var(--azure); }
+    .t-output.success   { color: #3fb950; }
+    .t-output.warn      { color: #e3b341; }
+
+    .terminal-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 1.5rem 1.2rem;
+    }
+    .t-prompt-static { color: var(--cyan); font-family: var(--font-mono); font-size: 0.82rem; white-space: nowrap; }
+    #term-input {
+      background: none;
+      border: none;
+      outline: none;
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--white);
+      caret-color: var(--cyan);
+    }
+
+    /* ═══════════════════════════════════════════════
+       INITIATE COLLABORATION (CONTACT)
+    ═══════════════════════════════════════════════ */
+    #contact {
+      background: var(--bg2);
+      max-width: 100%;
+      padding: 6rem 3rem;
+    }
+    #contact-inner { max-width: 1400px; margin: 0 auto; }
+
+    .collab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 3rem;
+    }
+
+    .collab-status-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      background: var(--panel);
+      border: 1px solid var(--border2);
+      border-radius: 2px;
+    }
+    .status-key {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .status-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+    }
+    .status-val.green { color: #3fb950; }
+    .status-val.blue  { color: var(--azure); }
+    .status-val.cyan  { color: var(--cyan); }
+
+    .contact-methods { display: flex; flex-direction: column; gap: 1rem; }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.2rem 1.5rem;
+      background: var(--panel);
+      border: 1px solid var(--border2);
+      color: var(--white);
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+      border-radius: 2px;
+    }
+    .contact-link:hover {
+      border-color: var(--azure);
+      background: rgba(56, 139, 253, 0.06);
+    }
+    .contact-link-icon {
+      width: 36px; height: 36px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .contact-link-text { flex: 1; }
+    .contact-link-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+    .contact-link-value {
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .contact-link-arrow {
+      color: var(--muted);
+      font-size: 0.9rem;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .contact-link:hover .contact-link-arrow {
+      color: var(--azure);
+      transform: translateX(4px);
+    }
+
+    /* ═══════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════ */
+    footer {
+      border-top: 1px solid var(--border2);
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 100%;
+    }
+    .footer-brand {
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .footer-brand span { color: var(--azure); }
+    .footer-copy {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      opacity: 0.5;
+    }
+    .footer-credit {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      opacity: 0.35;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .footer-credit:hover { opacity: 0.7; }
+
+    /* ═══════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .collab-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .timeline-track::before { left: 0; }
+      .tl-item { flex-direction: column; gap: 0.75rem; padding-left: 1.5rem; }
+      .tl-date { width: auto; text-align: left; }
+      .tl-dot { position: absolute; left: -4px; }
+      section { padding: 4rem 1.5rem; }
+      #architecture { padding: 4rem 1.5rem; }
+      #contact       { padding: 4rem 1.5rem; }
+      #timeline      { padding: 4rem 1.5rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+      #core-wrapper { bottom: 4%; right: 3%; }
+      #load-test-btn { bottom: 4%; left: 3%; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-name { font-size: 2.8rem; }
+      .systems-grid { grid-template-columns: 1fr; }
+      #core-wrapper { right: 1.5%; }
+      #load-test-btn { left: 1.5%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     BOOT SCREEN
+══════════════════════════════════ -->
+<div id="boot" role="dialog" aria-label="System initializing">
+  <div class="boot-logo">IYAD.SYS</div>
+  <div class="boot-lines" id="boot-lines">
+    <div class="boot-line" data-i="0"><div class="boot-dot"></div><span>INITIALIZING NETWORK...</span></div>
+    <div class="boot-line" data-i="1"><div class="boot-dot"></div><span>CONNECTING DATABASES...</span></div>
+    <div class="boot-line" data-i="2"><div class="boot-dot"></div><span>VERIFYING CLOUD INFRASTRUCTURE...</span></div>
+    <div class="boot-line" data-i="3"><div class="boot-dot"></div><span>SYNCING SERVICES...</span></div>
+    <div class="boot-line" data-i="4"><div class="boot-dot"></div><span>LOADING COMMAND CENTER...</span></div>
+  </div>
+  <div class="boot-progress"><div class="boot-bar" id="boot-bar"></div></div>
+  <div class="boot-granted" id="boot-granted">ACCESS GRANTED</div>
+</div>
+
+<!-- ══════════════════════════════════
+     NAVIGATION
+══════════════════════════════════ -->
+<nav id="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-brand">IYAD <span>DAWOUD</span></div>
+  <ul class="nav-links">
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#systems">Systems</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#terminal-section">Terminal</a></li>
+    <li><a href="#contact">Connect</a></li>
+  </ul>
+  <div class="nav-status"><div class="nav-status-dot"></div>SYSTEMS ONLINE</div>
+  <div class="nav-hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<section id="hero" role="banner">
+  <!-- Three.js network rendered here -->
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+
+  <div class="hero-content" id="hero-content">
+    <div class="hero-eyebrow">BACKEND ENGINEER</div>
+    <h1 class="hero-name">IYAD<br>DAWOUD</h1>
+    <div class="hero-titles">
+      <span class="hero-title-tag">Cloud Infrastructure</span>
+      <span class="hero-title-tag">Automation Systems</span>
+      <span class="hero-title-tag">Backend Engineering</span>
+    </div>
+    <p class="hero-tagline">Building resilient systems, intelligent workflows, and scalable backend architectures.</p>
+    <a href="#systems" class="hero-cta">
+      <span>▶</span> Explore Systems
+    </a>
+  </div>
+
+  <!-- Infrastructure Core reactor -->
+  <div id="core-wrapper" title="Click to advance system state" role="button" aria-label="Infrastructure Core - click to advance state">
+    <div class="lt-label">INFRASTRUCTURE CORE</div>
+    <canvas id="coreCanvas" width="120" height="120" aria-hidden="true"></canvas>
+    <div id="core-state-label">SYSTEMS WAKE UP</div>
+  </div>
+
+  <!-- Load test button -->
+  <button id="load-test-btn" aria-label="Run infrastructure load test">
+    <div class="lt-label">STRESS TEST</div>
+    <div class="lt-btn-inner">
+      <div class="lt-icon"></div>
+      <span>RUN LOAD TEST</span>
+    </div>
+    <div id="lt-counter">0</div>
+    <div id="lt-status"></div>
+  </button>
+</section>
+
+<!-- ══════════════════════════════════
+     LIVE DATA STREAM TICKER
+══════════════════════════════════ -->
+<div id="ticker-bar" aria-hidden="true">
+  <div class="ticker-track" id="ticker-track">
+    <!-- Content injected by JS -->
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SYSTEM ARCHITECTURE
+══════════════════════════════════ -->
+<div id="architecture">
+  <div id="architecture-inner">
+    <div class="section-header reveal">
+      <div class="section-label">01 / System Architecture</div>
+      <div class="section-line"></div>
+      <div class="section-num">TECH STACK</div>
+    </div>
+    <h2 class="section-title reveal">Living <span>Architecture</span><br>Blueprint</h2>
+    <p class="reveal" style="color:var(--muted);font-size:0.9rem;max-width:560px;line-height:1.7;margin-bottom:1rem;">
+      A layered view of the full stack — from presentation to infrastructure — with data flowing through every layer in real time.
+    </p>
+
+    <div class="arch-blueprint" id="arch-blueprint">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     DEPLOYED SYSTEMS
+══════════════════════════════════ -->
+<section id="systems">
+  <div class="section-header reveal">
+    <div class="section-label">02 / Deployed Systems</div>
+    <div class="section-line"></div>
+    <div class="section-num">CLASSIFIED</div>
+  </div>
+  <h2 class="section-title reveal">Active <span>System</span><br>Files</h2>
+  <div class="systems-grid" id="systems-grid">
+    <!-- Injected by JS -->
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     MISSION TIMELINE
+══════════════════════════════════ -->
+<div id="timeline">
+  <div id="timeline-inner">
+    <div class="section-header reveal">
+      <div class="section-label">03 / Mission Progression</div>
+      <div class="section-line"></div>
+      <div class="section-num">HISTORY</div>
+    </div>
+    <h2 class="section-title reveal">Mission<br><span>Timeline</span></h2>
+    <div class="timeline-track" id="timeline-track">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     COMMAND TERMINAL
+══════════════════════════════════ -->
+<section id="terminal-section">
+  <div class="section-header reveal">
+    <div class="section-label">04 / Command Interface</div>
+    <div class="section-line"></div>
+    <div class="section-num">INTERACTIVE</div>
+  </div>
+  <h2 class="section-title reveal">Command<br><span>Terminal</span></h2>
+  <p class="reveal" style="color:var(--muted);font-size:0.85rem;margin-bottom:0;max-width:480px;line-height:1.7;">
+    Type <code style="color:var(--cyan);font-family:var(--font-mono)">help</code> to see available commands.
+  </p>
+
+  <div class="terminal-window reveal">
+    <div class="terminal-titlebar">
+      <div class="t-dot red"></div>
+      <div class="t-dot yellow"></div>
+      <div class="t-dot green"></div>
+      <div class="t-title">iyad@systems ~ bash</div>
+    </div>
+    <div class="terminal-body" id="term-body">
+      <div class="t-line"><span class="t-output">Welcome to IYAD.SYS — Backend Operations Terminal</span></div>
+      <div class="t-line"><span class="t-output">Type <span class="highlight">help</span> to see available commands.</span></div>
+      <div class="t-line">&nbsp;</div>
+    </div>
+    <div class="terminal-input-row">
+      <span class="t-prompt-static">iyad@systems ~ $</span>
+      <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="type a command..." aria-label="Terminal command input" />
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     INITIATE COLLABORATION
+══════════════════════════════════ -->
+<div id="contact">
+  <div id="contact-inner">
+    <div class="section-header reveal">
+      <div class="section-label">05 / Initiate Collaboration</div>
+      <div class="section-line"></div>
+      <div class="section-num">CONNECT</div>
+    </div>
+    <h2 class="section-title reveal">Let's Build<br><span>Systems</span> Together</h2>
+
+    <div class="collab-grid">
+      <div class="collab-status-panel reveal">
+        <div class="status-item"><span class="status-key">STATUS</span><span class="status-val green">● AVAILABLE FOR OPPORTUNITIES</span></div>
+        <div class="status-item"><span class="status-key">LOCATION</span><span class="status-val blue">JORDAN / AMMAN</span></div>
+        <div class="status-item"><span class="status-key">REMOTE</span><span class="status-val green">✓ ENABLED</span></div>
+        <div class="status-item"><span class="status-key">RELOCATION</span><span class="status-val cyan">OPEN TO DISCUSS</span></div>
+        <div class="status-item"><span class="status-key">PREFERRED ROLES</span><span class="status-val blue">BACKEND · CLOUD · AUTOMATION</span></div>
+        <div class="status-item"><span class="status-key">RESPONSE TIME</span><span class="status-val green">&lt; 24 HOURS</span></div>
+      </div>
+
+      <div class="contact-methods reveal">
+        <a href="mailto:Iyaddawoud1@gmail.com" class="contact-link">
+          <div class="contact-link-icon">✉</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Direct Channel</div>
+            <div class="contact-link-value">Iyaddawoud1@gmail.com</div>
+          </div>
+          <div class="contact-link-arrow">→</div>
+        </a>
+        <a href="tel:+962789376854" class="contact-link">
+          <div class="contact-link-icon">☎</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Phone / WhatsApp</div>
+            <div class="contact-link-value">0789 376 854</div>
+          </div>
+          <div class="contact-link-arrow">→</div>
+        </a>
+        <a href="https://www.linkedin.com/in/iyaddawoud/" target="_blank" rel="noopener noreferrer" class="contact-link">
+          <div class="contact-link-icon">in</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Professional Network</div>
+            <div class="contact-link-value">linkedin.com/in/iyaddawoud</div>
+          </div>
+          <div class="contact-link-arrow">→</div>
+        </a>
+        <a href="https://github.com/UZ0Y" target="_blank" rel="noopener noreferrer" class="contact-link">
+          <div class="contact-link-icon">⌥</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Source Repository</div>
+            <div class="contact-link-value">github.com/UZ0Y</div>
+          </div>
+          <div class="contact-link-arrow">→</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer role="contentinfo">
+  <div class="footer-brand">IYAD <span>DAWOUD</span></div>
+  <div class="footer-copy">© 2025 · Backend Engineer · Cloud Infrastructure</div>
+  <a href="https://asha.mohamad-ismail-asha.workers.dev/" target="_blank" rel="noopener noreferrer" class="footer-credit">
+    Designed &amp; Developed by Mohammed Ismail Asha
+  </a>
+</footer>
+
+<!-- ══════════════════════════════════
+     EASTER EGG TOAST
+══════════════════════════════════ -->
+<div id="achievement" aria-live="polite" aria-atomic="true">
+  <strong>🏆 Achievement Unlocked</strong>
+  Senior Backend Engineer Behavior Detected.
+</div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT (all inline)
+══════════════════════════════════ -->
+<script>
+/* ═══════════════════════════════════════════════════
+   BOOT SEQUENCE
+═══════════════════════════════════════════════════ */
+(function runBoot() {
+  const lines   = document.querySelectorAll('.boot-line'); // All boot step lines
+  const bar     = document.getElementById('boot-bar');     // Progress bar element
+  const granted = document.getElementById('boot-granted'); // "ACCESS GRANTED" text
+  const boot    = document.getElementById('boot');
+
+  let idx = 0;
+
+  // Show each line one by one, then mark it done
+  function showNext() {
+    if (idx >= lines.length) {
+      // All lines done — show ACCESS GRANTED
+      bar.style.width = '100%';
+      setTimeout(() => {
+        granted.classList.add('visible');
+        // After a short pause, fade out the boot screen
+        setTimeout(() => {
+          boot.classList.add('hidden');
+          // Trigger nav + hero animations
+          document.getElementById('nav').classList.add('visible');
+          document.getElementById('hero-content').classList.add('visible');
+        }, 900);
+      }, 400);
+      return;
+    }
+    const line = lines[idx];
+    line.classList.add('visible');          // Fade line in
+    setTimeout(() => line.classList.add('done'), 280); // Mark as done (color change)
+    bar.style.width = ((idx + 1) / lines.length * 90) + '%'; // Grow progress bar
+    idx++;
+    setTimeout(showNext, 380 + Math.random() * 200); // Slight random delay for realism
+  }
+
+  setTimeout(showNext, 600); // Small initial delay
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   HERO CANVAS — Animated node/edge network
+   Uses vanilla Canvas2D (no external library needed)
+═══════════════════════════════════════════════════ */
+(function heroNetwork() {
+  const canvas = document.getElementById('heroCanvas');
+  const ctx    = canvas.getContext('2d');
+
+  // Resize canvas to fill the hero section
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Node type labels for the network
+  const nodeTypes = ['Cloud','API','DB','Worker','Queue','Cache','Auth','CDN','AI','Logs'];
+
+  // Create nodes randomly across the canvas
+  const nodeCount = 55;
+  let nodes = [];
+
+  function createNodes() {
+    nodes = [];
+    for (let i = 0; i < nodeCount; i++) {
+      nodes.push({
+        x:   Math.random() * canvas.width,
+        y:   Math.random() * canvas.height,
+        vx:  (Math.random() - 0.5) * 0.25, // slow horizontal drift
+        vy:  (Math.random() - 0.5) * 0.25, // slow vertical drift
+        r:   2.5 + Math.random() * 3,       // radius
+        type: nodeTypes[Math.floor(Math.random() * nodeTypes.length)],
+        pulse: Math.random() * Math.PI * 2, // phase offset for pulsing
+      });
+    }
+  }
+  createNodes();
+
+  // Packets travel along edges between nodes
+  let packets = [];
+  function spawnPacket() {
+    if (packets.length > 40) return;
+    const a = Math.floor(Math.random() * nodes.length);
+    let b = Math.floor(Math.random() * nodes.length);
+    if (b === a) b = (a + 1) % nodes.length;
+    packets.push({ a, b, t: 0, speed: 0.004 + Math.random() * 0.006 });
+  }
+  setInterval(spawnPacket, 300); // Spawn a new packet every 300ms
+
+  // Current "load level" controlled by state & load test
+  let loadLevel   = 0; // 0 = calm, 1 = moderate, 2 = intense
+  let corePulse   = 0; // rotation angle for core reactor
+  let frameId;
+
+  function draw() {
+    frameId = requestAnimationFrame(draw);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const now = Date.now() * 0.001;
+
+    // Move nodes (wrap at edges)
+    nodes.forEach(n => {
+      n.x += n.vx * (1 + loadLevel * 0.4);
+      n.y += n.vy * (1 + loadLevel * 0.4);
+      if (n.x < 0)  n.x = W;
+      if (n.x > W)  n.x = 0;
+      if (n.y < 0)  n.y = H;
+      if (n.y > H)  n.y = 0;
+    });
+
+    // Draw edges between close nodes
+    const maxDist = 130 + loadLevel * 30; // edges reach farther under load
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx   = nodes[i].x - nodes[j].x;
+        const dy   = nodes[i].y - nodes[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < maxDist) {
+          const alpha = (1 - dist / maxDist) * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = `rgba(56,139,253,${alpha})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw data packets moving along edges
+    packets = packets.filter(p => p.t <= 1);
+    packets.forEach(p => {
+      p.t += p.speed * (1 + loadLevel * 1.5);
+      const na = nodes[p.a];
+      const nb = nodes[p.b];
+      const px = na.x + (nb.x - na.x) * p.t;
+      const py = na.y + (nb.y - na.y) * p.t;
+
+      // Glow effect for packet
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, 5);
+      grad.addColorStop(0, 'rgba(57,213,240,0.9)');
+      grad.addColorStop(1, 'rgba(57,213,240,0)');
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    });
+
+    // Draw nodes
+    nodes.forEach(n => {
+      const pulse = 0.5 + 0.5 * Math.sin(now * 1.5 + n.pulse);
+      const glow  = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 3);
+      glow.addColorStop(0, `rgba(56,139,253,${0.6 + pulse * 0.4})`);
+      glow.addColorStop(1, 'rgba(56,139,253,0)');
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * (0.9 + pulse * 0.2), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(56,139,253,${0.7 + pulse * 0.3})`;
+      ctx.fill();
+
+      // Glow halo
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * 3, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+    });
+  }
+  draw();
+
+  // Expose load level setter to the load-test function
+  window.setNetworkLoad = function(level) { loadLevel = level; };
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   CORE REACTOR CANVAS
+   Click to cycle through 6 system states
+═══════════════════════════════════════════════════ */
+(function coreReactor() {
+  const canvas = document.getElementById('coreCanvas');
+  const ctx    = canvas.getContext('2d');
+  const W = 120, H = 120, cx = 60, cy = 60;
+
+  // 6 state configurations
+  const states = [
+    { name: 'SYSTEMS WAKE UP',    rings: 1, speed: 0.5,  glow: 0.3, color: '#388bfd' },
+    { name: 'NETWORK EXPANDS',    rings: 2, speed: 0.8,  glow: 0.5, color: '#388bfd' },
+    { name: 'SERVICES ACTIVATE',  rings: 3, speed: 1.2,  glow: 0.6, color: '#39d5f0' },
+    { name: 'TRAFFIC SURGES',     rings: 4, speed: 1.8,  glow: 0.75,color: '#39d5f0' },
+    { name: 'MAX THROUGHPUT',     rings: 5, speed: 2.5,  glow: 1.0, color: '#79c0ff' },
+    { name: 'EMERGENCY SHUTDOWN', rings: 1, speed: 0.2,  glow: 0.15,color: '#ff6b6b' },
+  ];
+
+  let stateIdx = 0;       // Current state index
+  let angle    = 0;       // Rotation angle
+  let clicks   = 0;       // Total click counter (for easter egg)
+  const stateLabel = document.getElementById('core-state-label');
+
+  // Advance to next state on click
+  canvas.parentElement.addEventListener('click', () => {
+    stateIdx = (stateIdx + 1) % states.length;
+    stateLabel.textContent = states[stateIdx].name;
+    clicks++;
+
+    // Update network load based on state
+    const loadMap = [0, 0.3, 0.6, 0.9, 1.2, 0];
+    window.setNetworkLoad && window.setNetworkLoad(loadMap[stateIdx]);
+
+    // Easter egg: 50 clicks
+    if (clicks === 50) showAchievement();
+  });
+
+  function draw() {
+    requestAnimationFrame(draw);
+    const s = states[stateIdx];
+    angle += 0.02 * s.speed;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Outer glow
+    const outerGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 55);
+    outerGrad.addColorStop(0, s.color + Math.floor(s.glow * 60).toString(16).padStart(2, '0'));
+    outerGrad.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 55, 0, Math.PI * 2);
+    ctx.fillStyle = outerGrad;
+    ctx.fill();
+
+    // Draw each ring
+    for (let r = 0; r < s.rings; r++) {
+      const radius  = 15 + r * 12;
+      const spinDir = r % 2 === 0 ? 1 : -1; // alternate spin directions
+      const alpha   = 0.4 + (r / s.rings) * 0.4;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = s.color + Math.floor(alpha * 255).toString(16).padStart(2, '0');
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Dots on each ring
+      const dotCount = 3 + r * 2;
+      for (let d = 0; d < dotCount; d++) {
+        const a  = angle * spinDir + (d / dotCount) * Math.PI * 2;
+        const dx = cx + Math.cos(a) * radius;
+        const dy = cy + Math.sin(a) * radius;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 2, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+      }
+    }
+
+    // Core nucleus
+    const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 12);
+    coreGrad.addColorStop(0, '#ffffff');
+    coreGrad.addColorStop(0.5, s.color);
+    coreGrad.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.fillStyle = coreGrad;
+    ctx.fill();
+  }
+  draw();
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   LOAD TEST — Animate request counter
+═══════════════════════════════════════════════════ */
+(function loadTest() {
+  const btn     = document.getElementById('load-test-btn');
+  const counter = document.getElementById('lt-counter');
+  const status  = document.getElementById('lt-status');
+
+  // The sequence of request/sec values to display
+  const sequence = [12, 148, 934, 4381, 20582, 87412, 142721];
+  let running = false;
+
+  btn.addEventListener('click', () => {
+    if (running) return; // Prevent double-clicks
+    running = true;
+    counter.classList.add('active');
+    status.textContent = '';
+    window.setNetworkLoad && window.setNetworkLoad(1.5); // Spike network
+
+    let i = 0;
+    function step() {
+      if (i >= sequence.length) {
+        // Test complete
+        status.textContent = '✓ SYSTEM STABLE';
+        status.style.color = '#3fb950';
+        window.setNetworkLoad && window.setNetworkLoad(0);
+        running = false;
+        return;
+      }
+      counter.textContent = sequence[i].toLocaleString() + ' req/s';
+      i++;
+      const delay = i < 4 ? 300 : 500; // Slow down at peak for drama
+      setTimeout(step, delay);
+    }
+    step();
+  });
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   EASTER EGG
+═══════════════════════════════════════════════════ */
+function showAchievement() {
+  const el = document.getElementById('achievement');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+
+/* ═══════════════════════════════════════════════════
+   TICKER — Live data stream marquee
+═══════════════════════════════════════════════════ */
+(function ticker() {
+  const items = [
+    { tag: 'CONNECTED',  text: 'POSTGRESQL INSTANCE' },
+    { tag: 'DEPLOYED',   text: 'OCI SERVER' },
+    { tag: 'SYNCED',     text: 'WHATSAPP API' },
+    { tag: 'ACTIVE',     text: 'ASYNC EVENT LOOP' },
+    { tag: 'READY',      text: 'AZURE SERVICES' },
+    { tag: 'PROCESSED',  text: '142,821 REQUESTS' },
+    { tag: 'STABLE',     text: 'ENTITY FRAMEWORK ORM' },
+    { tag: 'RUNNING',    text: 'N8N AUTOMATION PIPELINE' },
+    { tag: 'HEALTHY',    text: 'ASP.NET CORE API' },
+    { tag: 'STREAMING',  text: 'DISCORD GATEWAY WS' },
+    { tag: 'CACHED',     text: 'REDIS LAYER' },
+    { tag: 'MIGRATED',   text: 'POSTGRESQL SCHEMA' },
+  ];
+
+  // Duplicate items to create seamless loop
+  const track = document.getElementById('ticker-track');
+  const full  = [...items, ...items]; // duplicate for seamless scroll
+  full.forEach(item => {
+    const el = document.createElement('span');
+    el.className = 'ticker-item';
+    el.innerHTML = `<span class="t-tag">[${item.tag}]</span> ${item.text} <span class="ticker-sep"></span>`;
+    track.appendChild(el);
+  });
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   ARCHITECTURE BLUEPRINT — Build the layered tech stack
+═══════════════════════════════════════════════════ */
+(function architecture() {
+  const layers = [
+    {
+      name: 'Presentation\nLayer',
+      arrow: '↓',
+      tech: ['React', 'HTML/CSS', 'REST Clients', 'Discord UI', 'Web Dashboard'],
+    },
+    {
+      name: 'API\nLayer',
+      arrow: '↓',
+      tech: ['ASP.NET Core', 'Flask', 'FastAPI', 'RESTful APIs', 'WebSockets', 'Discord.py'],
+    },
+    {
+      name: 'Business Logic\nLayer',
+      arrow: '↓',
+      tech: ['Python', 'C#', 'n8n Workflows', 'Automation Pipelines', 'Event Handlers', 'AI Integration'],
+    },
+    {
+      name: 'Data\nLayer',
+      arrow: '↓',
+      tech: ['PostgreSQL', 'SQLite', 'Entity Framework', 'SQLAlchemy', 'ORM Migrations', 'Query Optimization'],
+    },
+    {
+      name: 'Infrastructure\nLayer',
+      arrow: '',
+      tech: ['Azure', 'OCI', 'Linux Servers', 'Git', 'GitHub', 'CI/CD', 'Docker', 'SSH'],
+    },
+  ];
+
+  const container = document.getElementById('arch-blueprint');
+
+  layers.forEach((layer, i) => {
+    // Build the layer row
+    const row = document.createElement('div');
+    row.className = 'arch-layer reveal';
+    row.dataset.layer = i;
+
+    // Left: layer name
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'arch-layer-name';
+    nameDiv.innerHTML = `${layer.name.replace('\n', '<br>')}<span class="layer-arrow">${layer.arrow}</span>`;
+    row.appendChild(nameDiv);
+
+    // Right: tech tags
+    const techDiv = document.createElement('div');
+    techDiv.className = 'arch-tech-list';
+    layer.tech.forEach(t => {
+      const tag = document.createElement('span');
+      tag.className = 'arch-tech';
+      tag.textContent = t;
+      techDiv.appendChild(tag);
+    });
+    row.appendChild(techDiv);
+    container.appendChild(row);
+
+    // Add animated flow arrow between layers (except after last)
+    if (i < layers.length - 1) {
+      const arrow = document.createElement('div');
+      arrow.style.cssText = 'display:flex;align-items:center;height:24px;background:var(--bg2);border-left:1px solid var(--border2);border-right:1px solid var(--border2);';
+      arrow.innerHTML = `
+        <div style="width:120px;display:flex;justify-content:center;color:var(--azure);font-size:0.7rem;position:relative;height:24px;">
+          <span style="line-height:24px">↓</span>
+          <div class="arch-flow-dot"></div>
+        </div>
+        <div style="flex:1;"></div>
+      `;
+      container.appendChild(arrow);
+    }
+  });
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   DEPLOYED SYSTEMS — Project cards
+═══════════════════════════════════════════════════ */
+(function deployedSystems() {
+  // Projects array — url field makes the card clickable (opens GitHub in a new tab)
+  const projects = [
+    {
+      id:     'SYS-001',
+      name:   'NYMPHAEUM',
+      desc:   'AI-powered personal assistant for deep and critical thinking, capable of handling multi-process tasks. Backed by PostgreSQL for research accuracy — built to accelerate learning and work efficiency.',
+      tags:   ['Python', 'AsyncIO', 'PostgreSQL', 'asyncpg', 'DeepSeek API', 'Gemini API', 'Git'],
+      metrics:[ { val: 'ASYNC', lbl: 'Architecture' }, { val: 'Multi-AI', lbl: 'Engine' }, { val: 'PG', lbl: 'Database' } ],
+      status: 'ACTIVE',
+      url:    'https://github.com/UZ0Y/nymphaeum-repo',
+    },
+    {
+      id:     'SYS-002',
+      name:   'TASK MANAGER CLI',
+      desc:   'C# command-line task management application demonstrating clean OOP architecture, data persistence, and command-driven workflow design. Built to sharpen core backend engineering skills.',
+      tags:   ['C#', '.NET', 'CLI', 'OOP', 'File I/O'],
+      metrics:[ { val: 'C#', lbl: 'Language' }, { val: 'CLI', lbl: 'Interface' }, { val: '★2', lbl: 'Stars' } ],
+      status: 'OPERATIONAL',
+      url:    'https://github.com/UZ0Y/Task-Management-application',
+    },
+    {
+      id:     'SYS-003',
+      name:   'VILO',
+      desc:   'Async Discord Intelligence System. Production-grade Discord bot on Python async architecture with real-time event processing, database persistence, and intelligent command routing.',
+      tags:   ['Python', 'Discord.py', 'PostgreSQL', 'Async', 'WebSocket'],
+      metrics:[ { val: '99.9%', lbl: 'Uptime' }, { val: '< 50ms', lbl: 'Latency' }, { val: '10K+', lbl: 'Events/Day' } ],
+      status: 'OPERATIONAL',
+      url:    'https://github.com/UZ0Y',
+    },
+    {
+      id:     'SYS-004',
+      name:   'BANKER',
+      desc:   'Secure Banking Platform with role-based access control, transaction auditing, and enterprise-grade security. Built on ASP.NET Core and Entity Framework with a hardened PostgreSQL backend.',
+      tags:   ['ASP.NET Core', 'C#', 'Entity Framework', 'PostgreSQL', 'RBAC'],
+      metrics:[ { val: 'AES-256', lbl: 'Encryption' }, { val: '100%', lbl: 'Audit Trail' }, { val: 'ZERO', lbl: 'Breaches' } ],
+      status: 'OPERATIONAL',
+      url:    'https://github.com/UZ0Y',
+    },
+    {
+      id:     'SYS-005',
+      name:   'LEAD GEN PIPELINE',
+      desc:   'End-to-end workflow automation using n8n — connecting CRM, email, WhatsApp, and data enrichment into a single intelligent orchestration layer with webhook-driven triggers.',
+      tags:   ['n8n', 'WhatsApp API', 'Python', 'Automation', 'Webhooks'],
+      metrics:[ { val: '5,000+', lbl: 'Leads/Mo' }, { val: '92%', lbl: 'Accuracy' }, { val: '80%', lbl: 'Time Saved' } ],
+      status: 'OPERATIONAL',
+      url:    'https://github.com/UZ0Y',
+    },
+  ];
+
+  const grid = document.getElementById('systems-grid');
+
+  projects.forEach(p => {
+    // Wrap each card in an <a> tag so the whole card is clickable
+    const link = document.createElement('a');
+    link.href   = p.url;
+    link.target = '_blank';
+    link.rel    = 'noopener noreferrer';
+    link.style.cssText = 'text-decoration:none;color:inherit;display:block;';
+
+    const card = document.createElement('article');
+    card.className = 'sys-card reveal';
+    card.setAttribute('aria-label', `System: ${p.name} — View on GitHub`);
+
+    // Build metric HTML
+    const metricsHTML = p.metrics.map(m =>
+      `<div class="sys-metric">
+         <div class="sys-metric-val">${m.val}</div>
+         <div class="sys-metric-lbl">${m.lbl}</div>
+       </div>`
+    ).join('');
+
+    // Build tag HTML
+    const tagsHTML = p.tags.map(t => `<span class="sys-tag">${t}</span>`).join('');
+
+    // GitHub icon in the top-right to signal "clickable to GitHub"
+    card.innerHTML = `
+      <div class="sys-card-header">
+        <div class="sys-id">FILE ${p.id}</div>
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <div class="sys-status">${p.status}</div>
+          <div style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.1em;color:var(--muted);opacity:0.6;">⌥ GITHUB ↗</div>
+        </div>
+      </div>
+      <div class="sys-card-body">
+        <div class="sys-name">${p.name}</div>
+        <div class="sys-desc">${p.desc}</div>
+        <div class="sys-tags">${tagsHTML}</div>
+        <div class="sys-metrics">${metricsHTML}</div>
+      </div>
+    `;
+
+    link.appendChild(card);
+    grid.appendChild(link);
+  });
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   MISSION TIMELINE
+═══════════════════════════════════════════════════ */
+(function missionTimeline() {
+  const milestones = [
+    { date: '2022', title: 'Systems Online', sub: 'Started backend engineering journey. First lines of Python and C# — the origin of a systems-first mindset.' },
+    { date: '2023', title: 'Backend Development', sub: 'Deep dives into ASP.NET Core and Flask. Built first production APIs with real users and real data.' },
+    { date: '2024 Q1', title: 'Cloud Infrastructure', sub: 'Provisioned first OCI servers. Mastered Linux administration, reverse proxies, and cloud networking fundamentals.' },
+    { date: '2024 Q3', title: 'Automation Systems', sub: 'Launched first n8n automation pipelines. Integrated WhatsApp APIs, webhooks, and CRM workflows for enterprise clients.' },
+    { date: '2025', title: 'Distributed Services', sub: 'Leading backend and automation across multi-service architectures. Building intelligent, resilient, production-grade systems.' },
+    { date: 'NOW', title: 'Seeking New Missions', sub: 'Available for backend, cloud, and automation roles. Ready to build systems at scale.' },
+  ];
+
+  const track = document.getElementById('timeline-track');
+  milestones.forEach(m => {
+    const item = document.createElement('div');
+    item.className = 'tl-item'; // Will be animated in by scroll observer
+    item.innerHTML = `
+      <div class="tl-date">${m.date}</div>
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-title">${m.title}</div>
+        <div class="tl-sub">${m.sub}</div>
+      </div>
+    `;
+    track.appendChild(item);
+  });
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   COMMAND TERMINAL — Interactive command handler
+═══════════════════════════════════════════════════ */
+(function terminal() {
+  const body  = document.getElementById('term-body');
+  const input = document.getElementById('term-input');
+
+  // All available commands and their responses
+  const commands = {
+    help: () => [
+      { text: 'Available commands:', cls: 'highlight' },
+      { text: '  projects   — View deployed systems' },
+      { text: '  skills     — View tech stack' },
+      { text: '  experience — View mission timeline' },
+      { text: '  contact    — Initiate collaboration' },
+      { text: '  status     — System health report' },
+      { text: '  clear      — Clear terminal' },
+    ],
+    projects: () => {
+      document.getElementById('systems').scrollIntoView({ behavior: 'smooth' });
+      return [{ text: 'Navigating to Deployed Systems...', cls: 'success' }];
+    },
+    skills: () => {
+      document.getElementById('architecture').scrollIntoView({ behavior: 'smooth' });
+      return [{ text: 'Navigating to Architecture Blueprint...', cls: 'success' }];
+    },
+    experience: () => {
+      document.getElementById('timeline').scrollIntoView({ behavior: 'smooth' });
+      return [{ text: 'Navigating to Mission Timeline...', cls: 'success' }];
+    },
+    contact: () => {
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      return [{ text: 'Navigating to Collaboration Hub...', cls: 'success' }];
+    },
+    resume: () => [
+      { text: 'Generating system profile...', cls: 'success' },
+      { text: 'Name:       Iyad Dawoud' },
+      { text: 'Role:       Backend Engineer' },
+      { text: 'Location:   Jordan / Remote' },
+      { text: 'Email:      Iyaddawoud1@gmail.com' },
+      { text: 'Phone:      0789 376 854' },
+      { text: 'GitHub:     github.com/UZ0Y' },
+      { text: 'LinkedIn:   linkedin.com/in/iyaddawoud' },
+      { text: 'Stack:      Python, C#, ASP.NET Core, Flask' },
+      { text: 'Cloud:      Azure, OCI' },
+      { text: 'Status:     Available for opportunities', cls: 'success' },
+    ],
+    status: () => [
+      { text: '══ SYSTEM HEALTH REPORT ══', cls: 'highlight' },
+      { text: '[OK]  PostgreSQL          — CONNECTED', cls: 'success' },
+      { text: '[OK]  Azure Services      — READY', cls: 'success' },
+      { text: '[OK]  OCI Server          — RUNNING', cls: 'success' },
+      { text: '[OK]  n8n Pipeline        — ACTIVE', cls: 'success' },
+      { text: '[OK]  API Layer           — HEALTHY', cls: 'success' },
+      { text: 'All systems nominal.', cls: 'success' },
+    ],
+    whoami: () => [
+      { text: 'iyad@systems — Backend Engineer', cls: 'highlight' },
+    ],
+    clear: () => {
+      body.innerHTML = '';
+      return [];
+    },
+  };
+
+  // Add a line to the terminal output
+  function addLine(text, cls) {
+    const line = document.createElement('div');
+    line.className = 't-line';
+    const span = document.createElement('span');
+    span.className = 't-output' + (cls ? ' ' + cls : '');
+    span.textContent = text;
+    line.appendChild(span);
+    body.appendChild(line);
+    body.scrollTop = body.scrollHeight; // Auto-scroll to bottom
+  }
+
+  // Handle command execution
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const cmd = input.value.trim().toLowerCase();
+    if (!cmd) return;
+
+    // Echo the typed command
+    const promptLine = document.createElement('div');
+    promptLine.className = 't-line';
+    promptLine.innerHTML = `<span class="t-prompt">iyad@systems ~ $</span> <span class="t-cmd">${cmd}</span>`;
+    body.appendChild(promptLine);
+
+    // Execute command
+    const fn = commands[cmd];
+    if (fn) {
+      const outputs = fn();
+      outputs.forEach(o => addLine(o.text, o.cls));
+    } else {
+      addLine(`command not found: ${cmd}`, 'warn');
+      addLine('Type "help" to see available commands.');
+    }
+
+    addLine(''); // Blank line separator
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+  });
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   INTERSECTION OBSERVER — Scroll reveal animations
+═══════════════════════════════════════════════════ */
+(function scrollReveal() {
+  // Observer for .reveal elements (fade up)
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        revealObserver.unobserve(entry.target); // Only animate once
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Observer for timeline items
+  const tlObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        tlObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  // Need slight delay to let JS inject the elements first
+  setTimeout(() => {
+    document.querySelectorAll('.tl-item').forEach(el => tlObserver.observe(el));
+  }, 100);
+})();
+
+
+/* ═══════════════════════════════════════════════════
+   MOBILE NAV TOGGLE
+═══════════════════════════════════════════════════ */
+function toggleMobileNav() {
+  const links = document.querySelector('.nav-links');
+  if (!links) return;
+  const open = links.style.display === 'flex';
+  links.style.cssText = open
+    ? ''
+    : 'display:flex;flex-direction:column;position:fixed;top:60px;left:0;right:0;background:rgba(7,9,13,0.97);padding:1.5rem 2rem;gap:1.2rem;border-bottom:1px solid var(--border2);z-index:490;';
+}
+</script>
+</body>
+</html>
